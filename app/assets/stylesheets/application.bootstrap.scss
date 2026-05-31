@@ -1,0 +1,17 @@
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons";
+
+.expandable {
+  display: block;
+  cursor: zoom-in;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &.is-expanded {
+    white-space: normal;
+    word-break: break-all;
+    overflow: visible;
+    cursor: zoom-out;
+  }
+}

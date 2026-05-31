@@ -1,0 +1,2 @@
+<%= turbo_stream.prepend "news_records", partial: "news/news", locals: { news: @news } %>
+<%= turbo_stream.replace "news_form", partial: "news/form", locals: { news: News.new } %>

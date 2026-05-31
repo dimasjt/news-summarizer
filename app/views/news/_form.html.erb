@@ -1,0 +1,37 @@
+<div id="news_form">
+  <%= form_with model: news do |f| %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <% if news.errors.any? %>
+          <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span><%= news.errors.full_messages.first %></span>
+          </div>
+        <% end %>
+
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-link-45deg text-muted fs-5"></i>
+          </span>
+          <%= f.text_area :url,
+              class: "form-control border-start-0 font-monospace",
+              rows: 1,
+              style: "resize: none;",
+              placeholder: "https://example.com/news/article",
+              required: true,
+              autofocus: true %>
+          <%= f.submit "Summarize",
+              class: "btn btn-primary px-4",
+              data: { disable_with: "Submitting…" } %>
+        </div>
+
+        <div class="form-text mt-2 ms-1">
+          <i class="bi bi-info-circle me-1"></i>
+          Supports any public news URL. JavaScript-rendered pages are handled automatically.
+        </div>
+
+      </div>
+    </div>
+  <% end %>
+</div>

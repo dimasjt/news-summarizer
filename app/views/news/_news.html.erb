@@ -1,0 +1,120 @@
+<tr id="<%= dom_id(news) %>">
+
+  <%# Source %>
+  <td class="ps-3" style="max-width: 150px;">
+    <a href="<%= news.url %>" target="_blank" rel="noopener noreferrer"
+       class="text-decoration-none text-dark fw-medium d-flex align-items-start gap-1"
+       title="<%= news.url %>">
+      <i class="bi bi-box-arrow-up-right text-muted small flex-shrink-0 mt-1"></i>
+      <span class="expandable"
+            data-controller="expandable"
+            data-action="click->expandable#toggle:prevent">
+        <%= news.url %>
+      </span>
+    </a>
+  </td>
+
+  <%# Summary %>
+  <td style="max-width: 280px;">
+    <% if news.summarize.present? %>
+      <span class="expandable text-muted small lh-sm"
+            data-controller="expandable"
+            data-action="click->expandable#toggle">
+        <%= news.summarize %>
+      </span>
+    <% else %>
+      <span class="text-muted fst-italic small">—</span>
+    <% end %>
+  </td>
+
+  <%# Language %>
+  <td>
+    <% if news.language.present? %>
+      <span class="badge bg-light text-dark border fw-normal"><%= news.language.upcase %></span>
+    <% end %>
+  </td>
+
+  <%# Sentiment %>
+  <td>
+    <% if news.sentiment.present? %>
+      <%
+        color = { "positive" => "success", "negative" => "danger",
+                  "neutral" => "secondary", "mixed" => "warning" }.fetch(news.sentiment, "secondary")
+        icon  = { "positive" => "bi-arrow-up-circle", "negative" => "bi-arrow-down-circle",
+                  "neutral" => "bi-dash-circle", "mixed" => "bi-circle-half" }.fetch(news.sentiment, "bi-circle")
+      %>
+      <span class="badge bg-<%= color %>-subtle text-<%= color %>-emphasis border border-<%= color %>-subtle d-inline-flex align-items-center gap-1">
+        <i class="bi <%= icon %>"></i>
+        <%= news.sentiment.capitalize %>
+      </span>
+    <% end %>
+  </td>
+
+  <%# Topics %>
+  <td style="max-width: 180px;">
+    <div class="expandable d-flex flex-wrap gap-1"
+         data-controller="expandable"
+         data-action="click->expandable#toggle">
+      <% Array(news.topics).each do |topic| %>
+        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-normal">
+          <%= topic %>
+        </span>
+      <% end %>
+    </div>
+  </td>
+
+  <%# Usage %>
+  <td>
+    <% usage = news.raw_response&.dig("usage") %>
+    <% if usage %>
+      <span class="expandable text-muted small"
+            data-controller="expandable"
+            data-action="click->expandable#toggle">
+        <span class="fw-semibold text-dark"><%= number_with_delimiter(usage["total_tokens"]) %></span> total
+        <span class="d-block text-muted" style="font-size: 0.7rem;">
+          &#8593;<%= usage["prompt_tokens"] %> prompt
+          &middot;
+          &#8595;<%= usage["completion_tokens"] %> completion
+        </span>
+      </span>
+    <% end %>
+  </td>
+
+  <%# Status %>
+  <td>
+    <%
+      status_cfg = {
+        "pending"    => { color: "secondary", icon: "bi-hourglass"          },
+        "processing" => { color: "info",      icon: nil                      },
+        "completed"  => { color: "success",   icon: "bi-check-circle-fill"   },
+        "failed"     => { color: "danger",    icon: "bi-x-circle-fill"       }
+      }.fetch(news.status, { color: "secondary", icon: "bi-question" })
+    %>
+    <span class="badge bg-<%= status_cfg[:color] %>-subtle text-<%= status_cfg[:color] %>-emphasis border border-<%= status_cfg[:color] %>-subtle d-inline-flex align-items-center gap-1">
+      <% if news.processing? %>
+        <span class="spinner-border spinner-border-sm" role="status"></span>
+      <% else %>
+        <i class="bi <%= status_cfg[:icon] %>"></i>
+      <% end %>
+      <%= news.status.capitalize %>
+    </span>
+  </td>
+
+  <%# Date %>
+  <td class="text-muted small text-nowrap">
+    <%= news.created_at.strftime("%b %d, %H:%M") %>
+  </td>
+
+  <%# Actions %>
+  <td class="pe-3 text-center">
+    <% if news.failed? %>
+      <%= button_to retry_news_path(news), method: :post,
+            class: "btn btn-sm btn-outline-warning",
+            title: "Retry",
+            data: { bs_toggle: "tooltip" } do %>
+        <i class="bi bi-arrow-clockwise"></i>
+      <% end %>
+    <% end %>
+  </td>
+
+</tr>
